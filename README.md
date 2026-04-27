@@ -1,66 +1,85 @@
-# 🚀 SOP v7.4 - Professional Options Trading Dashboard
+# Trading Decision Engine (MVP)
 
-Real-time intraday options assistant with evolving SOP logic for NIFTY options trading.
+A minimal, production-like Flask backend for generating trading decisions using a clean, modular architecture.
 
----
+## What this project does
 
-## How to Run
+The engine exposes one API endpoint:
 
-1. **Install requirements**
+- `GET /run-engine`
 
-    ```
-    pip install -r requirements.txt
-    ```
+Execution flow:
 
-2. **Configure your Dhan API credentials**
+1. `data_service` fetches market data (mock OHLC, OI, volume).
+2. `analysis_service` applies basic signal rules.
+3. `decision_service` maps signal to trade action.
 
-    - Create or edit the `.streamlit/secrets.toml` file in your project directory.
-    - Paste this content, replacing with your actual credentials:
+Sample response:
 
-      ```
-      [dhan]
-      client_id = "YOUR_CLIENT_ID"
-      access_token = "YOUR_TOKEN_KEY"
-      ```
+```json
+{
+  "symbol": "NIFTY",
+  "bias": "BULLISH",
+  "action": "BUY_CALL",
+  "confidence": 0.75
+}
+```
 
-    - **Do NOT share this file or commit your real credentials to a public repository.**
+## Project structure
 
-3. **Run the app (use the correct filename):**
+```text
+project_root/
+├── app/
+│   ├── main.py
+│   ├── routes.py
+│   ├── services/
+│   │   ├── data_service.py
+│   │   ├── analysis_service.py
+│   │   └── decision_service.py
+│   ├── models/
+│   │   ├── market_model.py
+│   │   └── signal_model.py
+│   └── utils/
+│       ├── logger.py
+│       └── config.py
+├── tests/
+│   └── test_api.py
+├── requirements.txt
+└── README.md
+```
 
-    ```
-    streamlit run streamlit_app.py
-    ```
+## How to run
 
-    *(If your app's main file uses a different name, replace `streamlit_app.py` accordingly.)*
+### 1) Install dependencies
 
-4. **Open the dashboard**
+```bash
+pip install -r requirements.txt
+```
 
-    - After launching, use the provided local URL (from the terminal output) or access the forwarded URL in GitHub Codespaces.
+### 2) Run API server
 
----
+```bash
+python -m app.main
+```
 
-## Troubleshooting
+The API will start on `http://127.0.0.1:5000`.
 
-- **Stuck on "🟡 DEMO DATA"?**
-  - Your Dhan API credentials may be missing, invalid, or not detected.
-  - Double-check the section names (`[dhan]`) and variable names (`client_id`, `access_token`) in `.streamlit/secrets.toml`.
-  - Restart the app after editing secrets.
+### 3) Call the engine endpoint
 
-- **Logs and Errors:**  
-  - If you encounter errors, check the terminal/Streamlit server output for details.
+```bash
+curl "http://127.0.0.1:5000/run-engine?symbol=NIFTY"
+```
 
----
+## Run tests
 
-## Development & Contributions
+```bash
+pytest
+```
 
-- Requirements: List all dependencies in `requirements.txt`.
-- To contribute: Open issues or pull requests. Forks welcome!
+## Future upgrade ideas
 
----
-
-## Security
-
-- **Keep your `.streamlit/secrets.toml` private!**  
-- Never push real API credentials to any public repo.
-
----
+- Replace mock market data with live broker feeds (e.g., Dhan, Zerodha, Fyers).
+- Add richer SOP logic (multi-timeframe checks, risk filters, position sizing).
+- Add persistent storage for signals, decisions, and performance tracking.
+- Add AI-assisted signal validation and anomaly detection.
+- Add a dashboard/observability layer for monitoring and alerting.
